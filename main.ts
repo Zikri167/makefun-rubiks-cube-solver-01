@@ -233,12 +233,13 @@ function buildPrune(sizeA, sizeB, moveA, moveB, moves) {
 const ALL18 = []; for (let m = 0; m < 18; m++) ALL18.push(m);
 // Phase-2 moves only: U U2 U' D D2 D' R2 L2 F2 B2.
 const P2MOVES = [0, 1, 2, 9, 10, 11, 4, 13, 7, 16];
-let pruneTwistSlice, pruneFlipSlice, pruneCornerSlice, pruneEdgeSlice;
+let pruneTwistSlice, pruneFlipSlice, pruneCornerSlice, pruneEdgeSlice, pruneTwistFlip;
 function buildAllPruneTables() {
   pruneTwistSlice = buildPrune(2187, 495, twistMove, sliceMove, ALL18);
   pruneFlipSlice = buildPrune(2048, 495, flipMove, sliceMove, ALL18);
   pruneCornerSlice = buildPrune(40320, 24, cornerMove, slicePermMove, P2MOVES);
   pruneEdgeSlice = buildPrune(40320, 24, edgeMove, slicePermMove, P2MOVES);
+  pruneTwistFlip = buildPrune(2187, 2048, twistMove, flipMove, ALL18);
 }
 
 // ------------------------------------------------------------------ search
@@ -257,7 +258,7 @@ function dfsPhase1Stream(tw, fl, sl, depth, prevFace, prevPrevFace, path, onSolu
     if (tw === 0 && fl === 0 && sl === 0) return onSolution(path.slice());
     return false;
   }
-  const bound = Math.max(pruneTwistSlice[tw * 495 + sl], pruneFlipSlice[fl * 495 + sl]);
+  const bound = Math.max(pruneTwistSlice[tw * 495 + sl], pruneFlipSlice[fl * 495 + sl], pruneTwistFlip[tw * 2048 + fl]);
   if (bound > depth) return false;
   for (let m = 0; m < 18; m++) {
     const f = faceOf(m);
@@ -321,7 +322,7 @@ function solveCube(state, budget) {
   const tw0 = twistOf(co); const fl0 = flipOf(eo); const sl0 = sliceOf(ep);
   let best = null;
   let target = 22; // must beat the house baseline's 22
-  const lb1 = Math.max(pruneTwistSlice[tw0 * 495 + sl0], pruneFlipSlice[fl0 * 495 + sl0]);
+  const lb1 = Math.max(pruneTwistSlice[tw0 * 495 + sl0], pruneFlipSlice[fl0 * 495 + sl0], pruneTwistFlip[tw0 * 2048 + fl0]);
   // Minimal phase-1 depth.
   let d1 = -1;
   for (let d = lb1; d <= 12; d++) {
