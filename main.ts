@@ -377,7 +377,7 @@ const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 // Node budget per cube: tuned so a 10-cube set finishes well inside the
 // 60-second wall on one CPU. Deterministic: the same budget, the same work.
-const NODES_PER_CUBE = 50000000;
+const NODES_PER_CUBE = 58000000;
 
 buildAllMoveTables();
 buildAllPruneTables();
